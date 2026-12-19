@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Mail, MessageCircle, Globe } from "lucide-react";
 import { PageHero, Section } from "@/components/site/Bits";
 import {
@@ -86,6 +86,7 @@ function Contact() {
   const [sent, setSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const submittingRef = useRef(false);
 
   return (
     <>
@@ -125,25 +126,33 @@ function Contact() {
               </SuccessNote>
             ) : (
               <form
-                name="contact"
+                name="request-a-quote"
                 method="POST"
-                action="/"
+                action="/api/request-a-quote"
                 encType="multipart/form-data"
-                data-netlify="true"
                 className="grid gap-5"
                 onSubmit={async (e) => {
                   e.preventDefault();
+                  if (submittingRef.current) return;
+
+                  submittingRef.current = true;
                   setError(null);
                   setSubmitting(true);
 
                   try {
-                    const response = await fetch("/", {
+                    const response = await fetch("/api/request-a-quote", {
                       method: "POST",
                       body: new FormData(e.currentTarget),
                     });
+                    const result = await response.json().catch(() => null);
 
-                    if (!response.ok) {
-                      throw new Error(`Netlify returned ${response.status}`);
+                    if (!response.ok || result?.accepted !== true) {
+                      setError(
+                        typeof result?.error === "string"
+                          ? result.error
+                          : "We couldn't send your enquiry. Please try again.",
+                      );
+                      return;
                     }
 
                     setSent(true);
@@ -152,11 +161,11 @@ function Contact() {
                       "We couldn't send your enquiry. Please check your connection and try again.",
                     );
                   } finally {
+                    submittingRef.current = false;
                     setSubmitting(false);
                   }
                 }}
               >
-                <input type="hidden" name="form-name" value="contact" />
                 <div className="grid gap-5 sm:grid-cols-2">
                   <Field label="Name">
                     <TextInput name="name" required placeholder="Full name" />

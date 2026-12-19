@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { CheckList, CtaBanner, PageHero, Section, SectionHeading } from "@/components/site/Bits";
 import { Field, Select, SubmitButton, SuccessNote, TextArea, TextInput } from "@/components/site/FormBits";
 import sourcingImg from "@/assets/equipment & sourcing.webp.webp";
@@ -51,6 +51,9 @@ export const Route = createFileRoute("/equipment-sourcing")({
 
 function EquipmentSourcing() {
   const [sent, setSent] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const submittingRef = useRef(false);
 
   return (
     <>
@@ -114,9 +117,38 @@ function EquipmentSourcing() {
             ) : (
               <form
                 className="mt-7 grid gap-5"
-                onSubmit={(e) => {
+                aria-busy={submitting}
+                onSubmit={async (e) => {
                   e.preventDefault();
-                  setSent(true);
+                  if (submittingRef.current) return;
+
+                  submittingRef.current = true;
+                  setSubmitting(true);
+                  setSubmitError(null);
+
+                  try {
+                    const response = await fetch("/api/request-quote", {
+                      method: "POST",
+                      body: new FormData(e.currentTarget),
+                    });
+                    const result = await response.json().catch(() => null);
+
+                    if (!response.ok || result?.accepted !== true) {
+                      setSubmitError(
+                        typeof result?.error === "string"
+                          ? result.error
+                          : "We could not submit your request. Please try again.",
+                      );
+                      return;
+                    }
+
+                    setSent(true);
+                  } catch {
+                    setSubmitError("We could not submit your request. Please try again.");
+                  } finally {
+                    submittingRef.current = false;
+                    setSubmitting(false);
+                  }
                 }}
               >
                 <div className="grid gap-5 sm:grid-cols-2">
@@ -177,7 +209,17 @@ function EquipmentSourcing() {
                     className="w-full border border-input bg-background px-3 py-2.5 text-sm file:mr-3 file:border-0 file:bg-primary file:px-3 file:py-1.5 file:font-display file:text-xs file:font-bold file:uppercase file:tracking-widest file:text-primary-foreground"
                   />
                 </Field>
-                <SubmitButton>Request Equipment</SubmitButton>
+                {submitError ? (
+                  <p
+                    role="alert"
+                    className="border-l-4 border-destructive bg-surface p-4 text-sm text-destructive"
+                  >
+                    {submitError}
+                  </p>
+                ) : null}
+                <SubmitButton>
+                  {submitting ? "Sending request..." : "Request Equipment"}
+                </SubmitButton>
               </form>
             )}
           </div>

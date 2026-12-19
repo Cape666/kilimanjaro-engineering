@@ -58,12 +58,12 @@ const contactMethods = [
     heading: "Phone / WhatsApp",
     content: (
       <p className="mt-1 text-sm text-muted-foreground">
-        <a href="tel:+27690000000" className="underline-offset-4 hover:text-primary hover:underline">
-          +27690000000
+        <a href="tel:+27692746938" className="underline-offset-4 hover:text-primary hover:underline">
+          +27692746938
         </a>
         {" · "}
         <a
-          href="https://wa.me/27690000000"
+          href="https://wa.me/27692746938"
           className="underline-offset-4 hover:text-primary hover:underline"
         >
           WhatsApp

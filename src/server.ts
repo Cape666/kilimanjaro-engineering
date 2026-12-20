@@ -9,6 +9,14 @@ type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
 };
 
+type NitroCloudflareRequest = Request & {
+  runtime?: {
+    cloudflare?: {
+      env?: unknown;
+    };
+  };
+};
+
 let serverEntryPromise: Promise<ServerEntry> | undefined;
 
 async function getServerEntry(): Promise<ServerEntry> {
@@ -49,12 +57,14 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      const workerEnvironment = (request as NitroCloudflareRequest).runtime?.cloudflare?.env ?? env;
+
       if (new URL(request.url).pathname === "/api/request-a-quote") {
-        return await handleRequestAQuote(request, env);
+        return await handleRequestAQuote(request, workerEnvironment);
       }
 
       if (new URL(request.url).pathname === "/api/request-quote") {
-        return await handleRequestQuote(request, env);
+        return await handleRequestQuote(request, workerEnvironment);
       }
 
       const handler = await getServerEntry();

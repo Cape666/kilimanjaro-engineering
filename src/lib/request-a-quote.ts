@@ -392,7 +392,7 @@ export async function handleRequestAQuote(
     });
     await mailer.send({
       from: MAILBOX,
-      to: MAILBOX,
+      to: "alextowncape@gmail.com",
       reply: fields.email,
       subject: "New Request for Quote – Kilimanjaro Engineering",
       text,

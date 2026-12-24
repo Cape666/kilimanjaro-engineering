@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { CheckList, CtaBanner, PageHero, Section, SectionHeading } from "@/components/site/Bits";
-import { Field, Select, SubmitButton, SuccessNote, TextArea, TextInput } from "@/components/site/FormBits";
+import { Field, Select, SubmitButton, TextArea, TextInput } from "@/components/site/FormBits";
 import sourcingImg from "@/assets/equipment & sourcing.webp.webp";
 
 const title = "Industrial Equipment & Technical Sourcing";
@@ -50,10 +50,7 @@ export const Route = createFileRoute("/equipment-sourcing")({
 });
 
 function EquipmentSourcing() {
-  const [sent, setSent] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
-  const submittingRef = useRef(false);
+  const [showUnavailableNotice, setShowUnavailableNotice] = useState(false);
 
   return (
     <>
@@ -107,121 +104,81 @@ function EquipmentSourcing() {
               Complete the form below with your requirement. We will review the information and work with suitable suppliers or service providers to develop an appropriate commercial response.
             </p>
 
-            {sent ? (
-              <div className="mt-7">
-                <SuccessNote>
-                  We have your equipment request and will respond by email with availability,
-                  pricing and lead time.
-                </SuccessNote>
+            <form
+              className="mt-7 grid gap-5"
+              onSubmit={(e) => {
+                e.preventDefault();
+                setShowUnavailableNotice(true);
+              }}
+            >
+              <div className="grid gap-5 sm:grid-cols-2">
+                <Field label="Name">
+                  <TextInput name="name" required placeholder="Full name" />
+                </Field>
+                <Field label="Company">
+                  <TextInput name="company" required placeholder="Company name" />
+                </Field>
+                <Field label="Country">
+                  <TextInput name="country" required placeholder="Country" />
+                </Field>
+                <Field label="Email">
+                  <TextInput type="email" name="email" required placeholder="name@company.com" />
+                </Field>
+                <Field label="Phone / WhatsApp">
+                  <TextInput name="phone" required placeholder="+00 000 000 0000" />
+                </Field>
+                <Field label="Quantity">
+                  <TextInput name="quantity" placeholder="e.g. 2 units" />
+                </Field>
+                <Field label="Delivery location">
+                  <TextInput name="deliveryLocation" required placeholder="e.g. Johannesburg, South Africa" />
+                </Field>
+                <Field label="Required date">
+                  <TextInput type="date" name="requiredDate" />
+                </Field>
               </div>
-            ) : (
-              <form
-                className="mt-7 grid gap-5"
-                aria-busy={submitting}
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  if (submittingRef.current) return;
-
-                  submittingRef.current = true;
-                  setSubmitting(true);
-                  setSubmitError(null);
-
-                  try {
-                    const response = await fetch("/api/request-quote", {
-                      method: "POST",
-                      body: new FormData(e.currentTarget),
-                    });
-                    const result = await response.json().catch(() => null);
-
-                    if (!response.ok || result?.accepted !== true) {
-                      setSubmitError(
-                        typeof result?.error === "string"
-                          ? result.error
-                          : "We could not submit your request. Please try again.",
-                      );
-                      return;
-                    }
-
-                    setSent(true);
-                  } catch {
-                    setSubmitError("We could not submit your request. Please try again.");
-                  } finally {
-                    submittingRef.current = false;
-                    setSubmitting(false);
-                  }
-                }}
-              >
-                <div className="grid gap-5 sm:grid-cols-2">
-                  <Field label="Name">
-                    <TextInput name="name" required placeholder="Full name" />
-                  </Field>
-                  <Field label="Company">
-                    <TextInput name="company" required placeholder="Company name" />
-                  </Field>
-                  <Field label="Country">
-                    <TextInput name="country" required placeholder="Country" />
-                  </Field>
-                  <Field label="Email">
-                    <TextInput type="email" name="email" required placeholder="name@company.com" />
-                  </Field>
-                  <Field label="Phone / WhatsApp">
-                    <TextInput name="phone" required placeholder="+00 000 000 0000" />
-                  </Field>
-                  <Field label="Quantity">
-                    <TextInput name="quantity" placeholder="e.g. 2 units" />
-                  </Field>
-                  <Field label="Delivery location">
-                    <TextInput name="deliveryLocation" required placeholder="e.g. Johannesburg, South Africa" />
-                  </Field>
-                  <Field label="Required date">
-                    <TextInput type="date" name="requiredDate" />
-                  </Field>
-                </div>
-                <Field label="Industry">
-                  <Select name="industry" required defaultValue="">
-                    <option value="" disabled>
-                      Select your industry
+              <Field label="Industry">
+                <Select name="industry" required defaultValue="">
+                  <option value="" disabled>
+                    Select your industry
+                  </option>
+                  {industries.map((industry) => (
+                    <option key={industry} value={industry}>
+                      {industry}
                     </option>
-                    {industries.map((industry) => (
-                      <option key={industry} value={industry}>
-                        {industry}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
-                <Field label="Equipment / Service Required">
-                  <TextInput name="equipment" required placeholder="e.g. 75 kW electric motor" />
-                </Field>
-                <Field label="Preferred manufacturer / brand">
-                  <TextInput name="preferredBrand" placeholder="e.g. ABB, WEG, Siemens — or leave blank for options" />
-                </Field>
-                <Field label="Specification / details">
-                  <TextArea
-                    name="details"
-                    rows={5}
-                    placeholder="Ratings, dimensions, part numbers, application, duty conditions..."
-                  />
-                </Field>
-                <Field label="File upload">
-                  <input
-                    type="file"
-                    name="attachment"
-                    className="w-full border border-input bg-background px-3 py-2.5 text-sm file:mr-3 file:border-0 file:bg-primary file:px-3 file:py-1.5 file:font-display file:text-xs file:font-bold file:uppercase file:tracking-widest file:text-primary-foreground"
-                  />
-                </Field>
-                {submitError ? (
-                  <p
-                    role="alert"
-                    className="border-l-4 border-destructive bg-surface p-4 text-sm text-destructive"
-                  >
-                    {submitError}
-                  </p>
-                ) : null}
-                <SubmitButton>
-                  {submitting ? "Sending request..." : "Request Equipment"}
-                </SubmitButton>
-              </form>
-            )}
+                  ))}
+                </Select>
+              </Field>
+              <Field label="Equipment / Service Required">
+                <TextInput name="equipment" required placeholder="e.g. 75 kW electric motor" />
+              </Field>
+              <Field label="Preferred manufacturer / brand">
+                <TextInput name="preferredBrand" placeholder="e.g. ABB, WEG, Siemens — or leave blank for options" />
+              </Field>
+              <Field label="Specification / details">
+                <TextArea
+                  name="details"
+                  rows={5}
+                  placeholder="Ratings, dimensions, part numbers, application, duty conditions..."
+                />
+              </Field>
+              <Field label="File upload">
+                <input
+                  type="file"
+                  name="attachment"
+                  className="w-full border border-input bg-background px-3 py-2.5 text-sm file:mr-3 file:border-0 file:bg-primary file:px-3 file:py-1.5 file:font-display file:text-xs file:font-bold file:uppercase file:tracking-widest file:text-primary-foreground"
+                />
+              </Field>
+              {showUnavailableNotice && (
+                <p
+                  role="alert"
+                  className="border-l-4 border-destructive bg-surface p-4 text-sm text-destructive"
+                >
+                  This form is temporarily unavailable. Your enquiry was not sent.
+                </p>
+              )}
+              <SubmitButton>Request Equipment</SubmitButton>
+            </form>
           </div>
         </div>
       </Section>

@@ -2,7 +2,6 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
-import { handleRequestQuote } from "./lib/request-quote";
 import { handleRequestAQuote } from "./lib/request-a-quote";
 
 type ServerEntry = {
@@ -58,13 +57,13 @@ export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
       const workerEnvironment = (request as NitroCloudflareRequest).runtime?.cloudflare?.env ?? env;
-
-      if (new URL(request.url).pathname === "/api/request-a-quote") {
+      const pathname = new URL(request.url).pathname;
+      if (pathname === "/api/request-a-quote") {
         return await handleRequestAQuote(request, workerEnvironment);
       }
 
-      if (new URL(request.url).pathname === "/api/request-quote") {
-        return await handleRequestQuote(request, workerEnvironment);
+      if (pathname === "/api/request-quote") {
+        return new Response("Not Found", { status: 404 });
       }
 
       const handler = await getServerEntry();

@@ -371,11 +371,6 @@ export async function handleRequestAQuote(
   const safeFilename = attachment?.file.name.replace(/[\\/\r\n"]/g, "_").slice(0, 160) || "";
 
   const text = [
-    "========================================",
-    "       CONTACT / REQUEST A QUOTE",
-    "       KILIMANJARO ENGINEERING",
-    "========================================",
-    "",
     `Name: ${fields.name}`,
     `Company: ${fields.company}`,
     `Country: ${fields.country}`,

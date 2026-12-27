@@ -1,8 +1,10 @@
+
 import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 import { handleRequestAQuote } from "./lib/request-a-quote";
+import { handleRequestQuote } from "./lib/request-quote";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -49,12 +51,31 @@ export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
       const pathname = new URL(request.url).pathname;
+
       if (pathname === "/api/request-a-quote") {
-        return await handleRequestAQuote(request, env);
+        const runtimeEnvironment = (
+          request as Request & {
+            runtime?: { cloudflare?: { env?: unknown } };
+          }
+        ).runtime?.cloudflare?.env;
+
+        return await handleRequestAQuote(
+          request,
+          env ?? runtimeEnvironment,
+        );
       }
 
       if (pathname === "/api/request-quote") {
-        return new Response("Not Found", { status: 404 });
+        const runtimeEnvironment = (
+          request as Request & {
+            runtime?: { cloudflare?: { env?: unknown } };
+          }
+        ).runtime?.cloudflare?.env;
+
+        return await handleRequestQuote(
+          request,
+          env ?? runtimeEnvironment,
+        );
       }
 
       const handler = await getServerEntry();

@@ -1,3 +1,4 @@
+
 import { LogLevel, WorkerMailer } from "worker-mailer";
 
 const MAILBOX = "info@kilimanjaroengineering.com";
@@ -380,6 +381,11 @@ export async function handleRequestQuote(
   }
 
   const text = [
+    "========================================",
+    "       EQUIPMENT & SOURCING REQUEST",
+    "       KILIMANJARO ENGINEERING",
+    "========================================",
+    "",
     `Name: ${fields.name}`,
     `Company: ${fields.company}`,
     `Country: ${fields.country}`,

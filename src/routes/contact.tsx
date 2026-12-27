@@ -1,7 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+﻿import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { Mail, MessageCircle, Globe } from "lucide-react";
 import { PageHero, Section } from "@/components/site/Bits";
+import { CountryAutocomplete } from "@/components/site/CountryAutocomplete";
 import {
   Field,
   Select,
@@ -11,7 +12,7 @@ import {
   TextInput,
 } from "@/components/site/FormBits";
 
-const title = "Contact Us — Enquiries, Quotes & Partnerships";
+const title = "Contact Us â€” Enquiries, Quotes & Partnerships";
 const description =
   "Contact our team for electrical, mechanical, equipment, spare parts, maintenance, technical sales or manufacturer partnership enquiries across Africa.";
 
@@ -61,7 +62,7 @@ const contactMethods = [
         <a href="tel:+27692746938" className="underline-offset-4 hover:text-primary hover:underline">
           +27692746938
         </a>
-        {" · "}
+        {" Â· "}
         <a
           href="https://wa.me/27692746938"
           className="underline-offset-4 hover:text-primary hover:underline"
@@ -176,7 +177,7 @@ function Contact() {
                       <TextInput name="company" required placeholder="Company name" />
                     </Field>
                     <Field label="Country">
-                      <TextInput name="country" required placeholder="Country" />
+                      <CountryAutocomplete />
                     </Field>
                     <Field label="Email">
                       <TextInput type="email" name="email" required placeholder="name@company.com" />
@@ -226,3 +227,4 @@ function Contact() {
     </>
   );
 }
+

@@ -1,3 +1,4 @@
+
 import { LogLevel, WorkerMailer } from "worker-mailer";
 
 const MAILBOX = "info@kilimanjaroengineering.com";
@@ -368,7 +369,13 @@ export async function handleRequestAQuote(
   }
 
   const safeFilename = attachment?.file.name.replace(/[\\/\r\n"]/g, "_").slice(0, 160) || "";
+
   const text = [
+    "========================================",
+    "       CONTACT / REQUEST A QUOTE",
+    "       KILIMANJARO ENGINEERING",
+    "========================================",
+    "",
     `Name: ${fields.name}`,
     `Company: ${fields.company}`,
     `Country: ${fields.country}`,
@@ -392,7 +399,7 @@ export async function handleRequestAQuote(
     });
     await mailer.send({
       from: MAILBOX,
-      to: "alextowncape@gmail.com",
+      to: MAILBOX,
       reply: fields.email,
       subject: "New Request for Quote – Kilimanjaro Engineering",
       text,

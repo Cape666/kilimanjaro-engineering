@@ -36,14 +36,6 @@ function TechnicalSales() {
       />
 
       <Section>
-        <SectionHeading
-          eyebrow="OUR APPROACH"
-          title="A technical partner on the ground"
-          intro="Many manufacturers and suppliers have strong products but may not have direct access to industrial customers in African markets."
-        />
-      </Section>
-
-      <Section>
         <div className="grid items-start gap-12 lg:grid-cols-[1fr_1.2fr]">
           <SectionHeading
             eyebrow="What We Offer"

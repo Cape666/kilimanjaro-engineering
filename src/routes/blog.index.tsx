@@ -1,3 +1,4 @@
+
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageHero, Section } from "@/components/site/Bits";
 import motorImage from "@/assets/electric motor.webp.webp";
@@ -15,10 +16,18 @@ export const Route = createFileRoute("/blog/")({
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://africa-power-flow.lovable.app/blog" },
+      {
+        property: "og:url",
+        content: "https://kilimanjaroengineering.com/blog",
+      },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "https://africa-power-flow.lovable.app/blog" }],
+    links: [
+      {
+        rel: "canonical",
+        href: "https://kilimanjaroengineering.com/blog",
+      },
+    ],
   }),
   component: BlogIndex,
 });

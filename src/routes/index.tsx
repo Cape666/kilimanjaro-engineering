@@ -217,6 +217,7 @@ function Home() {
       <section className="relative bg-primary">
         <img
           src={heroImg}
+          fetchPriority="high"
           alt="Industrial electric motor and pump set being inspected by an engineer"
           width={1920}
           height={1088}
